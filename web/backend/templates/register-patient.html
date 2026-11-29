@@ -43,8 +43,14 @@
           <div class="field-grid">
 
             <div class="field">
-              <label for="full-name" data-i18n="fullName">Full name</label>
-              <input type="text" id="full-name" autocomplete="name" required />
+              <label for="first-name" data-i18n="firstName">First name</label>
+              <input type="text" id="first-name" autocomplete="given-name" required />
+              <p class="error-message"></p>
+            </div>
+
+            <div class="field">
+              <label for="family-name" data-i18n="familyName">Family name</label>
+              <input type="text" id="family-name" autocomplete="family-name" required />
               <p class="error-message"></p>
             </div>
 
