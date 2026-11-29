@@ -19,7 +19,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from auth_rules import password_rule_failures
+from auth_rules import name_error, password_rule_failures
 from queries_accounts import check_password, hash_password
 
 from auth_service import HOME
@@ -67,9 +67,15 @@ for _old, _new in OLD_ADDRESSES.items():
 # The email is what the administrator signs in with and the role never changes, so both are locked.
 # "Change password" opens the same inline form as the patient's profile (it does not leave the page).
 
+# One message per code from name_error(), so the admin's name follows the same
+# rule as everyone else's. The rule itself lives in auth_rules.py.
 ERR = {
-    "en": {"name": "Please write your full name."},
-    "ar": {"name": "اكتب اسمك الكامل."},
+    "en": {"name_required": "Please write your full name.",
+           "name_short": "Please write your first name and family name, at least 2 letters each.",
+           "name_invalid": "The name is too long (100 characters at most)."},
+    "ar": {"name_required": "اكتب اسمك الكامل.",
+           "name_short": "اكتب اسمك الأول واسم العائلة، حرفان على الأقل لكل واحد.",
+           "name_invalid": "الاسم طويل (100 حرف كحد أقصى)."},
 }
 
 
@@ -126,8 +132,9 @@ async def save_profile(request: Request):
     msg = ERR[get_lang(request)]
     data = await request.form()
     form = {"full_name": (data.get("full_name") or "").strip()}
-    if not 2 <= len(form["full_name"]) <= 100:
-        return profile_page(request, user_id, form=form, errors={"full_name": msg["name"]}, status_code=400)
+    problem = name_error(form["full_name"])
+    if problem:
+        return profile_page(request, user_id, form=form, errors={"full_name": msg[problem]}, status_code=400)
     with get_connection() as conn:
         conn.execute("UPDATE admins SET full_name = %s WHERE admin_id = %s", (form["full_name"], user_id))
     return RedirectResponse("/profile-admin?saved=1", status_code=303)

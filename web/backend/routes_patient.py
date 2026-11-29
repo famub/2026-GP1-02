@@ -37,7 +37,7 @@ from psycopg import errors as pg_errors
 import routes_support           # only to hand the other roles their own page
 # the same age and sex rules sign-up uses, so the profile cannot save
 # something a new account would have been refused for
-from auth_rules import (MIN_AGE, dob_error, gender_error,
+from auth_rules import (MIN_AGE, dob_error, gender_error, name_error,
                         password_rule_failures)
 # The checks for a new case were already written and work well, so they are
 # used as they are instead of being written a second time. Only the page
@@ -366,6 +366,15 @@ def profile(request: Request, saved: int = 0, changed: int = 0):
     return profile_page(request, user_id, saved=bool(saved), pw_saved=bool(changed))
 
 
+# What each code from name_error() says on this page. The codes themselves are
+# shared with registration, so the rule is written once in auth_rules.py.
+NAME_ERRORS = {
+    "name_required": "Please write your full name.",
+    "name_short": "Please write your first name and family name, at least 2 letters each.",
+    "name_invalid": "The name is too long (100 characters at most).",
+}
+
+
 @router.post("/profile-patient", include_in_schema=False)
 async def save_profile(request: Request):
     """Save the name, the date of birth and the sex.
@@ -393,8 +402,11 @@ async def save_profile(request: Request):
     }
 
     errors = {}
-    if len(form["full_name"]) < 2 or len(form["full_name"]) > 100:
-        errors["full_name"] = "Please write your full name."
+    # the same rule registration uses, so a profile cannot end up holding a name
+    # that a new account would have been refused for
+    name_problem = name_error(form["full_name"])
+    if name_problem:
+        errors["full_name"] = NAME_ERRORS[name_problem]
 
     dob_code = dob_error(form["date_of_birth"])
     if dob_code == "min_age":
