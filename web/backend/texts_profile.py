@@ -50,7 +50,7 @@ PROFILE_TEXT = {
             "email_taken": "That email address is already used by another account.",
             "bad_value": "Please check the email address.",
             "name_required": "Please enter your name.",
-            "name_short": "The name must be at least 2 letters.",
+            "name_short": "Enter your first and family name (at least 2 letters each).",
             "name_invalid": "The name is too long (100 characters at most).",
         },
     },
