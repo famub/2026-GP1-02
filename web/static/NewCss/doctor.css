@@ -262,3 +262,7 @@ form + form, form + .card, form + section { margin-top: 20px; }   /* space betwe
 .grid-2 > .field { align-self: start; }   /* a field with a warning under it does not stretch its neighbour */
 .lic-warn { display: flex; align-items: center; gap: 7px; margin-top: 8px; color: var(--red); font-size: .84rem; font-weight: 500; }
 .lic-warn svg { width: 16px; height: 16px; flex: none; }
+/* licence renewal page: top bar with language + log out, card centred under it */
+.top-actions { display: flex; align-items: center; gap: 10px; }
+.auth-page .card.renew-card { max-width: none; padding: 36px 32px; text-align: center; }
+.renew-card .ico { margin: 0 auto 14px; }
