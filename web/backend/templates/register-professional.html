@@ -43,14 +43,8 @@
           <div class="field-grid">
 
             <div class="field">
-              <label for="first-name" data-i18n="firstName">First name</label>
-              <input type="text" id="first-name" autocomplete="given-name" required />
-              <p class="error-message"></p>
-            </div>
-
-            <div class="field">
-              <label for="family-name" data-i18n="familyName">Family name</label>
-              <input type="text" id="family-name" autocomplete="family-name" required />
+              <label for="full-name" data-i18n="fullName">Full name</label>
+              <input type="text" id="full-name" autocomplete="name" maxlength="100" data-check="fullName" required />
               <p class="error-message"></p>
             </div>
 
@@ -155,9 +149,9 @@
 
   </main>
 
-  <script src="/static/js/mock-users.js"></script>
-  <script src="/static/js/auth.js"></script>
-  <script src="/static/js/password-rules.js"></script>
+  <script src="/static/js/mock-users.js?v=1"></script>
+  <script src="/static/js/auth.js?v=1"></script>
+  <script src="/static/js/password-rules.js?v=1"></script>
 
 </body>
 

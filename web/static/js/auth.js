@@ -30,7 +30,7 @@
       // common fields
       email: "Email address", password: "Password", confirmPassword: "Confirm password", showHidePw: "Show or hide password",
       pwHint: "8 to 20 characters, with an uppercase letter, a lowercase letter, a number and a special character.",
-      firstName: "First name", familyName: "Family name", dob: "Date of birth", gender: "Gender", genderSelect: "Select gender",
+      fullName: "Full name", dob: "Date of birth", gender: "Gender", genderSelect: "Select gender",
       female: "Female", male: "Male",
       // login
       loginBtn: "Log in", forgotLink: "Forgot password?", noAccount: "New to MUFSAL?", createAccount: "Create an account",
@@ -67,7 +67,8 @@
       resetDone: "Your password was changed. You can now log in with your new password.",
       // errors
       errRequired: "This field is required.",
-      errNameShort: "Please write the name in full (at least 2 letters).",
+      errNameShort: "Please enter your first name and family name, at least 2 letters each.",
+      errNameLong: "The name is too long (100 characters at most).",
       errEmailEnglish: "Please write the email in English letters.",
       errEmail: "Please enter a valid email address, for example name@example.com",
       errDob: "Please enter a valid date of birth.",
@@ -98,7 +99,7 @@
       loggingOut: "جارٍ تسجيل الخروج...",
       email: "البريد الإلكتروني", password: "كلمة المرور", confirmPassword: "تأكيد كلمة المرور", showHidePw: "إظهار أو إخفاء كلمة المرور",
       pwHint: "من 8 إلى 20 خانة، وتحتوي على حرف كبير وحرف صغير ورقم ورمز خاص.",
-      firstName: "الاسم الأول", familyName: "اسم العائلة", dob: "تاريخ الميلاد", gender: "الجنس", genderSelect: "اختر الجنس",
+      fullName: "الاسم الكامل", dob: "تاريخ الميلاد", gender: "الجنس", genderSelect: "اختر الجنس",
       female: "أنثى", male: "ذكر",
       loginBtn: "تسجيل الدخول", forgotLink: "نسيت كلمة المرور؟", noAccount: "مستخدم جديد في مفصل؟", createAccount: "إنشاء حساب",
       demoTitle: "حسابات تجريبية (للاختبار فقط)", demoNote: "كلمة المرور لجميعها: Mufsal@123",
@@ -129,7 +130,8 @@
       resetInvalid: "رابط إعادة التعيين غير صالح أو منتهي.",
       resetDone: "تم تغيير كلمة المرور. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.",
       errRequired: "هذا الحقل مطلوب.",
-      errNameShort: "اكتب الاسم كاملاً (حرفان على الأقل).",
+      errNameShort: "اكتب اسمك الأول واسم العائلة، حرفان على الأقل لكل واحد.",
+      errNameLong: "الاسم طويل (100 حرف كحد أقصى).",
       errEmailEnglish: "يرجى كتابة البريد الإلكتروني بأحرف إنجليزية.",
       errEmail: "يرجى إدخال بريد إلكتروني صحيح، مثال: name@example.com",
       errDob: "يرجى إدخال تاريخ ميلاد صحيح.",
@@ -189,18 +191,10 @@
     dob_invalid: ["dob", "errDob"], min_age: ["dob", "errMinAge"],
     gender_invalid: ["gender", "errRequired"], role_invalid: ["role", "errRequired"],
     password_length: ["password", "errPwLength"], password_rules: ["password", "errPwRules"],
-    name_required: ["first-name", "errRequired"], name_invalid: ["family-name", "errRequired"], name_short: ["family-name", "errNameShort"]
+    name_required: ["full-name", "errRequired"], name_invalid: ["full-name", "errNameLong"],
+    name_short: ["full-name", "errNameShort"]
   };
   function showServerError(form, data) {
-    // name_short comes back for the two name fields together, so mark whichever one is too short
-    if (data && data.error === "name_short") {
-      let marked = false;
-      ["first-name", "family-name"].forEach(id => {
-        const field = $(id);
-        if (field && field.value.trim().length < 2) { setError(field.closest(".field"), "errNameShort"); marked = true; }
-      });
-      if (marked) { scrollToFirstError(form); return; }
-    }
     const hit = FIELD_ERRORS[data && data.error];
     if (hit && $(hit[0])) { setError($(hit[0]).closest(".field"), hit[1]); scrollToFirstError(form); }
     else if (data && data.error === "resubmit_blocked") showAlert("error", "errResubmitBlocked");
@@ -304,6 +298,13 @@
       case "confirm": {
         const first = $(field.dataset.match);
         return first && first.value === raw ? "" : "errConfirm";
+      }
+      case "fullName": {
+        // the same rule as name_error() in auth_rules.py: a first name and a family
+        // name, each of 2 letters or more. The server checks it again.
+        const parts = value.split(/\s+/).filter(Boolean);
+        if (value.length > 100) return "errNameLong";
+        return parts.length >= 2 && parts.every(part => part.length >= 2) ? "" : "errNameShort";
       }
       case "nationalId": return NATIONAL_ID_PATTERN.test(value) ? "" : "errNationalId";
       case "scfhs":      return SCFHS_PATTERN.test(value) ? "" : "errScfhs";
@@ -413,7 +414,7 @@
 
       // The server checks the email and the Health ID again against the database, hashes the password and saves the patient
       const r = await api("/api/register/patient", {
-        name: ($("first-name").value.trim() + " " + $("family-name").value.trim()), email: $("email").value.trim(), password: $("password").value,
+        name: $("full-name").value.trim(), email: $("email").value.trim(), password: $("password").value,
         nationalId: $("national-id").value.trim(),
         dob: $("dob").value, gender: $("gender").value
       });
@@ -439,7 +440,7 @@
       // Saved with the status "pending" and appears in the admin's list.
       // A rejected professional may send a new request: the server keeps the old rejected one in the history.
       const r = await api("/api/register/professional", {
-        role: $("role").value, name: ($("first-name").value.trim() + " " + $("family-name").value.trim()), email: $("email").value.trim(),
+        role: $("role").value, name: $("full-name").value.trim(), email: $("email").value.trim(),
         password: $("password").value,
         nationalId: $("national-id").value.trim(), scfhsNumber: $("scfhs").value.trim(),
         licenseExpiry: $("license-expiry").value
