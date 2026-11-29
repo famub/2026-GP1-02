@@ -67,6 +67,7 @@
       resetDone: "Your password was changed. You can now log in with your new password.",
       // errors
       errRequired: "This field is required.",
+      errNameShort: "Please write the name in full (at least 2 letters).",
       errEmailEnglish: "Please write the email in English letters.",
       errEmail: "Please enter a valid email address, for example name@example.com",
       errDob: "Please enter a valid date of birth.",
@@ -128,6 +129,7 @@
       resetInvalid: "رابط إعادة التعيين غير صالح أو منتهي.",
       resetDone: "تم تغيير كلمة المرور. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.",
       errRequired: "هذا الحقل مطلوب.",
+      errNameShort: "اكتب الاسم كاملاً (حرفان على الأقل).",
       errEmailEnglish: "يرجى كتابة البريد الإلكتروني بأحرف إنجليزية.",
       errEmail: "يرجى إدخال بريد إلكتروني صحيح، مثال: name@example.com",
       errDob: "يرجى إدخال تاريخ ميلاد صحيح.",
@@ -187,9 +189,18 @@
     dob_invalid: ["dob", "errDob"], min_age: ["dob", "errMinAge"],
     gender_invalid: ["gender", "errRequired"], role_invalid: ["role", "errRequired"],
     password_length: ["password", "errPwLength"], password_rules: ["password", "errPwRules"],
-    name_required: ["first-name", "errRequired"], name_invalid: ["family-name", "errRequired"], name_short: ["family-name", "errRequired"]
+    name_required: ["first-name", "errRequired"], name_invalid: ["family-name", "errRequired"], name_short: ["family-name", "errNameShort"]
   };
   function showServerError(form, data) {
+    // name_short comes back for the two name fields together, so mark whichever one is too short
+    if (data && data.error === "name_short") {
+      let marked = false;
+      ["first-name", "family-name"].forEach(id => {
+        const field = $(id);
+        if (field && field.value.trim().length < 2) { setError(field.closest(".field"), "errNameShort"); marked = true; }
+      });
+      if (marked) { scrollToFirstError(form); return; }
+    }
     const hit = FIELD_ERRORS[data && data.error];
     if (hit && $(hit[0])) { setError($(hit[0]).closest(".field"), hit[1]); scrollToFirstError(form); }
     else if (data && data.error === "resubmit_blocked") showAlert("error", "errResubmitBlocked");

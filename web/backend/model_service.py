@@ -12,9 +12,31 @@ every computer and on Render.
 import base64
 import json
 import os
+import ssl
 import urllib.request
 
 TIMEOUT = 180     # seconds: a sleeping Space needs a minute or two to wake up
+
+
+def _tls_context():
+    """The TLS settings for the call below.
+
+    Python 3.13 turned ssl.VERIFY_X509_STRICT on by default. On top of verifying the chain it
+    adds checks from RFC 5280, among them that every CA certificate carries an Authority Key
+    Identifier. An antivirus that scans encrypted connections (Kaspersky, ESET and others) does
+    not let the real certificate through: it re-signs the traffic with one of its own, and that
+    one often has no Authority Key Identifier. On such a machine the call below fails with
+    CERTIFICATE_VERIFY_FAILED, ai_analysis.py swallows the error, and the case is saved with no
+    result at all - which is what happened here.
+
+    Clearing that one flag gives back the behaviour of Python 3.12. It is NOT the same as turning
+    verification off: check_hostname stays True and verify_mode stays CERT_REQUIRED, so the
+    certificate chain and the host name are both still checked, and an unknown or wrong
+    certificate is still refused.
+    """
+    ctx = ssl.create_default_context()
+    ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT
+    return ctx
 
 
 def predict(image_bytes):
@@ -31,7 +53,7 @@ def predict(image_bytes):
                  "X-Api-Key": os.environ.get("MODEL_API_KEY", "")},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as answer:
+    with urllib.request.urlopen(req, timeout=TIMEOUT, context=_tls_context()) as answer:
         r = json.loads(answer.read())
 
     r["gradcam_png"] = base64.b64decode(r["gradcam_png"])

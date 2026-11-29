@@ -92,12 +92,19 @@ def mark_delay_handled(delay_complaint_id, admin_id):
 
 def list_doctors():
     """Approved doctors with an open account - the choices in the reassign dialog
-    (the same rule reassign_case applies, so the dialog never offers someone it would refuse)."""
+    (the same rule reassign_case applies, so the dialog never offers someone it would refuse).
+    open_cases is how many unfinished cases the doctor still holds, counted the same way as in
+    list_deletion_requests below. The dialog shows it beside the name and the list is ordered by
+    it, so the least busy doctor is the one already selected."""
     with get_connection() as conn:
         return conn.execute(
-            "SELECT u.user_id, u.full_name FROM users u"
+            "SELECT u.user_id, u.full_name,"
+            "       (SELECT COUNT(*) FROM cases c"
+            "         WHERE c.assigned_doctor_id = u.user_id AND c.status = 'under_review')::int AS open_cases"
+            " FROM users u"
             " JOIN healthcare_professionals p ON p.user_id = u.user_id"
-            " WHERE u.role = 'doctor' AND p.status = 'approved' AND p.deactivated_at IS NULL ORDER BY u.full_name"
+            " WHERE u.role = 'doctor' AND p.status = 'approved' AND p.deactivated_at IS NULL"
+            " ORDER BY open_cases, u.full_name"
         ).fetchall()
 
 
