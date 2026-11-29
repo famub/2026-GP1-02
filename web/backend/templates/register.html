@@ -28,10 +28,20 @@
 
   <main class="auth-main auth-main--wide">
 
-    <a href="/" aria-label="Back" style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid rgba(0,0,0,.15);color:inherit;text-decoration:none;margin-bottom:12px">
-      <svg id="back-arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H5m0 0 4-4m-4 4 4 4"/></svg>
+    <a href="/" class="back-link" style="display:inline-flex;align-items:center;gap:8px;color:#6b7280;font-size:.9rem;margin-bottom:16px;text-decoration:none">
+      <svg class="back-arrow" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H5m0 0 4-4m-4 4 4 4"/></svg>
+      <span id="back-text">Back</span>
     </a>
-    <style>html[dir="rtl"] #back-arrow{transform:scaleX(-1)}</style>
+    <style>html[dir="rtl"] .back-arrow{transform:scaleX(-1)} .back-link:hover{color:#0b5fff}</style>
+    <script>
+      /* label follows the page language, without touching auth.js */
+      (function () {
+        var el = document.getElementById("back-text");
+        function sync() { el.textContent = document.documentElement.lang === "ar" ? "رجوع" : "Back"; }
+        sync();
+        new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+      })();
+    </script>
 
     <section class="auth-head">
       <h1 data-i18n="regTitle">Create your account</h1>
