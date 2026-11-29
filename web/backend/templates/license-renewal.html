@@ -6,13 +6,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MUFSAL — {{ t.doc_title }}</title>
   {% include "_new-head.html" %}
+  <link rel="stylesheet" href="/static/NewCss/auth.css?v=1" />
 </head>
 
-<body>
+<body class="auth-page">
   {# the licence date has passed: every other page sends the doctor / radiologist here (session_guard.py) #}
-  <main class="locked-page">
+  <!-- ---------- top bar: same as the login page ---------- -->
+  <header class="auth-top">
+    <span class="brand"><img src="/assets/logo-light.png" alt="" />MUFSAL</span>
+    <div class="top-actions">
+      <form action="/set-lang" method="get">
+        <input type="hidden" name="lang" value="{{ 'en' if lang == 'ar' else 'ar' }}" />
+        <input type="hidden" name="next" value="/license-renewal" />
+        <button type="submit" id="lang-toggle">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" /></svg>
+          <span>{{ 'EN' if lang == 'ar' else 'ع' }}</span>
+        </button>
+      </form>
+      <a class="btn btn-dark btn-sm" href="/logout">{{ t.logout }}</a>
+    </div>
+  </header>
+
+  <main class="auth-main">
     <section class="card wait-card renew-card">
-      <img src="/assets/logo-light.png" alt="MUFSAL" class="locked-logo" />
 
       {% if waiting %}
       <!-- ---------- the renewal is with the admin ---------- -->
@@ -40,7 +56,7 @@
       <form method="post" action="/license-renewal" class="renew-form" novalidate>
         <div class="field">
           <label for="scfhs">{{ t.scfhs_label }}</label>
-          <input type="text" id="scfhs" name="scfhs_number" value="{{ number }}" maxlength="20" required />
+          <input type="text" id="scfhs" name="scfhs_number" value="{{ number }}" dir="ltr" maxlength="20" required />
         </div>
         <div class="field">
           <label for="expiry">{{ t.expiry_label }}</label>
@@ -50,14 +66,6 @@
       </form>
       {% endif %}
 
-      <div class="dialog-actions" style="justify-content:center">
-        <form action="/set-lang" method="get">
-          <input type="hidden" name="lang" value="{{ 'en' if lang == 'ar' else 'ar' }}" />
-          <input type="hidden" name="next" value="/license-renewal" />
-          <button type="submit" class="btn btn-ghost">{{ t.other_lang }}</button>
-        </form>
-        <a class="btn btn-dark" href="/logout">{{ t.logout }}</a>
-      </div>
     </section>
   </main>
 </body>
