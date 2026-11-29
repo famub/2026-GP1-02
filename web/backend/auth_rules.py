@@ -27,6 +27,8 @@ def name_error(name):
     name = clean(name)
     if not name:
         return "name_required"
+    if len(name) < 2:                              # one letter is not a name
+        return "name_short"
     if len(name) > 100:                            # users.full_name is VARCHAR(100)
         return "name_invalid"
     return None
