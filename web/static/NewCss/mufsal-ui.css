@@ -56,6 +56,8 @@
 .g-0, .g-1 { color: var(--ok); }
 .g-2 { color: var(--amber); }
 .g-3, .g-4 { color: var(--red); }
+/* KL grade text is always black (the ring/background keep the colour) */
+.num[class*="g-"], .g[class*="g-"], .kl[class*="g-"], .kl[class*="g-"] strong { color: #000; }
 
 /* ============================================================
    2. BASE
