@@ -350,10 +350,13 @@
         if (box !== drop) box.classList.add('bad');
         if (!first) first = box;
       });
-      note.textContent = (missing.length === 1 && missing[0] === 'xray')
-        ? "Please choose the patient's X-ray before you go on."
-        : 'Please answer the questions marked * before you go on.';
-      note.hidden = false;
+      // Only the X-ray gets a sentence; the other questions are just marked red.
+      if (missing.length === 1 && missing[0] === 'xray') {
+        note.textContent = "Please choose the patient's X-ray before you go on.";
+        note.hidden = false;
+      } else {
+        note.hidden = true;
+      }
       if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return false;
     }
