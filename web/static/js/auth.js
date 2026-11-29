@@ -187,7 +187,7 @@
     dob_invalid: ["dob", "errDob"], min_age: ["dob", "errMinAge"],
     gender_invalid: ["gender", "errRequired"], role_invalid: ["role", "errRequired"],
     password_length: ["password", "errPwLength"], password_rules: ["password", "errPwRules"],
-    name_required: ["full-name", "errRequired"], name_invalid: ["full-name", "errRequired"]
+    name_required: ["full-name", "errRequired"], name_invalid: ["full-name", "errRequired"], name_short: ["full-name", "errRequired"]
   };
   function showServerError(form, data) {
     const hit = FIELD_ERRORS[data && data.error];
