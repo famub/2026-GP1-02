@@ -386,7 +386,7 @@
     pclose: () => panel.close(),
     reas: async id => {
       const r = by(DB.delayed, id), d = await api('/api/admin/doctors'); if (!d) return;
-      const docs = d.doctors.filter(x => x.full_name !== r.dr), lbl = x => `${x.full_name} (${x.open_cases})`;    // the list comes fewest-cases first, so the best choice is already selected
+      const docs = d.doctors.filter(x => x.full_name !== r.dr), lbl = x => x.full_name;    // the list comes fewest-cases first, so the best choice is already selected
       ask({ title: T.reassign_t(r.no), text: T.current(r.dr || T.not_assigned) + ' ' + T.new_doc_hint, ok: T.reassign, field: T.new_doc, opts: docs.map(lbl) }, async v => {
         const doc = docs.find(x => lbl(x) === v); if (!doc) return;
         if (await api(`/api/admin/delayed/${id}/reassign`, 'POST', { doctor_id: doc.user_id })) { toast(T.reassigned_ok(r.no, doc.full_name)); reload('delayed'); }
