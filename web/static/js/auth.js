@@ -30,7 +30,7 @@
       // common fields
       email: "Email address", password: "Password", confirmPassword: "Confirm password", showHidePw: "Show or hide password",
       pwHint: "8 to 20 characters, with an uppercase letter, a lowercase letter, a number and a special character.",
-      fullName: "Full name", dob: "Date of birth", gender: "Gender", genderSelect: "Select gender",
+      firstName: "First name", familyName: "Family name", dob: "Date of birth", gender: "Gender", genderSelect: "Select gender",
       female: "Female", male: "Male",
       // login
       loginBtn: "Log in", forgotLink: "Forgot password?", noAccount: "New to MUFSAL?", createAccount: "Create an account",
@@ -97,7 +97,7 @@
       loggingOut: "جارٍ تسجيل الخروج...",
       email: "البريد الإلكتروني", password: "كلمة المرور", confirmPassword: "تأكيد كلمة المرور", showHidePw: "إظهار أو إخفاء كلمة المرور",
       pwHint: "من 8 إلى 20 خانة، وتحتوي على حرف كبير وحرف صغير ورقم ورمز خاص.",
-      fullName: "الاسم الكامل", dob: "تاريخ الميلاد", gender: "الجنس", genderSelect: "اختر الجنس",
+      firstName: "الاسم الأول", familyName: "اسم العائلة", dob: "تاريخ الميلاد", gender: "الجنس", genderSelect: "اختر الجنس",
       female: "أنثى", male: "ذكر",
       loginBtn: "تسجيل الدخول", forgotLink: "نسيت كلمة المرور؟", noAccount: "مستخدم جديد في مفصل؟", createAccount: "إنشاء حساب",
       demoTitle: "حسابات تجريبية (للاختبار فقط)", demoNote: "كلمة المرور لجميعها: Mufsal@123",
@@ -187,7 +187,7 @@
     dob_invalid: ["dob", "errDob"], min_age: ["dob", "errMinAge"],
     gender_invalid: ["gender", "errRequired"], role_invalid: ["role", "errRequired"],
     password_length: ["password", "errPwLength"], password_rules: ["password", "errPwRules"],
-    name_required: ["full-name", "errRequired"], name_invalid: ["full-name", "errRequired"], name_short: ["full-name", "errRequired"]
+    name_required: ["first-name", "errRequired"], name_invalid: ["family-name", "errRequired"], name_short: ["family-name", "errRequired"]
   };
   function showServerError(form, data) {
     const hit = FIELD_ERRORS[data && data.error];
@@ -402,7 +402,7 @@
 
       // The server checks the email and the Health ID again against the database, hashes the password and saves the patient
       const r = await api("/api/register/patient", {
-        name: $("full-name").value.trim(), email: $("email").value.trim(), password: $("password").value,
+        name: ($("first-name").value.trim() + " " + $("family-name").value.trim()), email: $("email").value.trim(), password: $("password").value,
         nationalId: $("national-id").value.trim(),
         dob: $("dob").value, gender: $("gender").value
       });
@@ -428,7 +428,7 @@
       // Saved with the status "pending" and appears in the admin's list.
       // A rejected professional may send a new request: the server keeps the old rejected one in the history.
       const r = await api("/api/register/professional", {
-        role: $("role").value, name: $("full-name").value.trim(), email: $("email").value.trim(),
+        role: $("role").value, name: ($("first-name").value.trim() + " " + $("family-name").value.trim()), email: $("email").value.trim(),
         password: $("password").value,
         nationalId: $("national-id").value.trim(), scfhsNumber: $("scfhs").value.trim(),
         licenseExpiry: $("license-expiry").value
