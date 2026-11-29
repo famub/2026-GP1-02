@@ -27,7 +27,7 @@ def name_error(name):
     name = clean(name)
     if not name:
         return "name_required"
-        parts = name.split()
+    parts = name.split()
     if len(parts) < 2 or any(len(p) < 2 for p in parts):   # first name + family name, 2 letters each
         return "name_short"
     if len(name) > 100:                            # users.full_name is VARCHAR(100)
