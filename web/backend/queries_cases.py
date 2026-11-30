@@ -17,7 +17,12 @@ def _yes_no(value):
 
 
 def _pick_doctor(conn):
-    """Return the approved doctor with the fewest open cases."""
+    """Return the approved doctor with the fewest open cases.
+
+    The licence has to be valid as well: session_guard sends a doctor whose licence
+    has expired to /license-renewal and lets him open nothing, so a case handed to
+    him would sit unread until an admin noticed and moved it. He also has no open
+    cases, which put him first in this very ordering."""
     row = conn.execute(
         """
         SELECT u.user_id
@@ -27,6 +32,7 @@ def _pick_doctor(conn):
                          AND c.status = 'under_review'
         WHERE u.role = 'doctor' AND p.status = 'approved'
           AND p.deactivated_at IS NULL
+          AND p.license_expiry >= CURRENT_DATE
         GROUP BY u.user_id
         ORDER BY COUNT(c.case_id) ASC, u.user_id ASC
         LIMIT 1

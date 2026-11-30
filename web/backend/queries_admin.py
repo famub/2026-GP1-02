@@ -95,7 +95,9 @@ def list_doctors():
     (the same rule reassign_case applies, so the dialog never offers someone it would refuse).
     open_cases is how many unfinished cases the doctor still holds, counted the same way as in
     list_deletion_requests below. The dialog shows it beside the name and the list is ordered by
-    it, so the least busy doctor is the one already selected."""
+    it, so the least busy doctor is the one already selected.
+    An expired licence is left out for the same reason _pick_doctor leaves it out: that doctor
+    cannot open the case, so moving a delayed case to him would only delay it again."""
     with get_connection() as conn:
         return conn.execute(
             "SELECT u.user_id, u.full_name,"
@@ -104,6 +106,7 @@ def list_doctors():
             " FROM users u"
             " JOIN healthcare_professionals p ON p.user_id = u.user_id"
             " WHERE u.role = 'doctor' AND p.status = 'approved' AND p.deactivated_at IS NULL"
+            "   AND p.license_expiry >= CURRENT_DATE"
             " ORDER BY open_cases, u.full_name"
         ).fetchall()
 
