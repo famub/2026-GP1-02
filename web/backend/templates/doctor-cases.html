@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ direction }}">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUFSAL — {{ page_title }}</title>
+  {% include "_new-head.html" %}
+</head>
+
+<body>
+
+  {% set rail_role = "doctor" %}{% set nav_active = kind %}{% include "_rail.html" %}
+
+  <main class="main">
+    <div class="main-inner">
+
+      <div class="topbar">
+        <div>
+          <h1>{{ page_title }}</h1>
+          <p>{{ page_sub }}</p>
+        </div>
+      </div>
+
+      {% set rows = pending if kind == 'pending' else approved %}
+      {% set ar = lang == 'ar' %}
+
+      {% if kind == 'pending' and has_cases %}
+      <!-- Priority buttons: ordinary links, the server shows only that priority (?priority=high) -->
+      <nav class="chips" aria-label="{{ 'الأولوية' if ar else 'Priority' }}">
+        {% for p, en, arabic in [('all', 'All', 'الكل'), ('high', 'High', 'عالية'), ('medium', 'Medium', 'متوسطة'), ('low', 'Low', 'منخفضة')] %}
+        <a href="?priority={{ p }}" class="chip chip-{{ p }}{{ ' is-on' if priority == p }}"{{ ' aria-current="true"' | safe if priority == p }}>
+          {% if p != 'all' %}<i class="dot" aria-hidden="true"></i>{% endif %}{{ arabic if ar else en }}
+        </a>
+        {% endfor %}
+      </nav>
+      {% endif %}
+
+      {% if rows %}
+        <div class="toolbar">
+          <span class="count">{{ t.total.format(total=rows|length) }}</span>
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" stroke-linecap="round" /></svg>
+            <input id="search" type="search" placeholder="{{ t.search_ph }}" aria-label="{{ t.search_ph }}" />
+          </label>
+        </div>
+
+        <div class="case-list" id="cases">
+          {% if kind == 'pending' %}{% include "_doctor-pending-rows.html" %}{% else %}{% include "_doctor-approved-rows.html" %}{% endif %}
+        </div>
+
+        <div id="none" class="empty none"><h3>{{ t.no_match }}</h3></div>
+      {% elif kind == 'pending' and has_cases %}
+        <div class="empty"><h3>{{ 'لا توجد حالات بهذه الأولوية.' if ar else 'No cases with this priority.' }}</h3></div>
+      {% else %}
+        <div class="empty"><h3>{{ t.no_pending if kind == 'pending' else t.no_approved }}</h3></div>
+      {% endif %}
+
+      {% include "_page-foot.html" %}
+    </div>
+  </main>
+
+   <!-- Search by the patient's name or an ID (Health ID or case number) - not by date -->
+  <script>
+    const search = document.getElementById('search');
+    if (search) {
+      const rows = document.querySelectorAll('#cases .case-row');
+      search.addEventListener('input', function () {
+        const q = search.value.trim().toLowerCase().replace('#', '');
+        let shown = 0;
+        rows.forEach(function (row) {
+          const match = row.dataset.search.includes(q);
+          row.classList.toggle('is-hidden', !match);
+          if (match) shown++;
+        });
+        document.getElementById('none').classList.toggle('show', shown === 0);
+      });
+    }
+  </script>
+
+</body>
+
+</html>

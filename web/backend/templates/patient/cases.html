@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ direction }}">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUFSAL — My cases</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet" />
+
+  <!-- shared across every MUFSAL page -->
+  <link rel="stylesheet" href="/static/NewCss/mufsal-ui.css?v=12" />
+  <!-- only what this page needs on top of it -->
+  <link rel="stylesheet" href="/static/NewCss/my-cases.css?v=12" />
+</head>
+
+<body>
+
+  {# the side rail every role shares - it knows the patient's links #}
+  {% set rail_role = "patient" %}{% set nav_active = "cases" %}{% include "_rail.html" %}
+
+  <!-- ======================= MAIN ======================= -->
+  <main class="main">
+    <div class="main-inner">
+
+      <div class="topbar">
+        <div>
+          <h1>My cases</h1>
+          <p>Every X-ray you have sent, and what the doctor said about it.</p>
+        </div>
+      </div>
+
+      {% if message %}
+      <div class="banner {{ 'banner-ok' if message_ok else 'banner-bad' }} show">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          {% if message_ok %}
+          <path d="m8.5 12.3 2.4 2.4 4.6-5" stroke-linecap="round" stroke-linejoin="round" />
+          {% else %}
+          <path d="M12 7.5v5M12 16v.1" stroke-linecap="round" />
+          {% endif %}
+        </svg>
+        <span>{{ message }}</span>
+      </div>
+      {% endif %}
+
+      <div class="toolbar">
+        <div class="chips">
+          <button class="chip is-on" data-filter="all" type="button">All</button>
+          <button class="chip" data-filter="review" type="button">In progress</button>
+          <button class="chip" data-filter="done" type="button">Completed</button>
+        </div>
+
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+          </svg>
+          <input type="search" id="q" placeholder="Search by case number" aria-label="Search by case number" />
+        </div>
+      </div>
+
+      <div class="list" id="list">
+
+        {% for c in cases %}
+        <article class="row" data-status="{{ 'done' if c.done else 'review' }}" data-case="{{ c.number }}">
+          <div class="who">
+            <strong>Case #{{ c.number }}</strong>
+            <p>{{ c.knee }} &middot; {{ c.date }}</p>
+          </div>
+
+          {% if c.done %}
+          <span class="tag tag-done">Report ready</span>
+          <div class="grade"><span class="grade-label">Grade</span><span class="g g-{{ c.grade }}">KL {{ c.grade }}</span></div>
+          <a class="go" href="/cases/{{ c.case_id }}/report">
+            View report
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 10h11m0 0-4-4m4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+          {% else %}
+          <span class="tag tag-review">With your doctor</span>
+          <div class="grade"><span class="grade-label">Grade</span><span class="pending">&mdash;</span></div>
+          <button class="go quiet" type="button">Not ready yet</button>
+          {% endif %}
+        </article>
+        {% endfor %}
+
+      </div>
+
+      <p class="none{{ ' show' if not cases }}" id="none">
+        {% if cases %}No case matches that.{% else %}You have not sent an X-ray yet. Start from the home page.{% endif %}
+      </p>
+
+    </div>
+  </main>
+
+  {# one quiet line under every patient page #}
+  {% include "patient/_footer.html" %}
+
+
+  <script>
+    // The chips and the search box only hide rows, so this page needs
+    // nothing from the server to be tried out.
+    const rows = [...document.querySelectorAll('.row')];
+    const chips = [...document.querySelectorAll('.chip')];
+    const search = document.getElementById('q');
+    const none = document.getElementById('none');
+    let filter = 'all';
+
+    function apply() {
+      const text = search.value.trim().toLowerCase();
+      let shown = 0;
+
+      rows.forEach(function (row) {
+        const okFilter = filter === 'all' || row.dataset.status === filter;
+        const okText = text === '' || row.dataset.case.includes(text.replace('#', ''));
+        const show = okFilter && okText;
+        row.style.display = show ? '' : 'none';
+        if (show) shown++;
+      });
+
+      none.classList.toggle('show', shown === 0);
+    }
+
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        chips.forEach(function (c) { c.classList.remove('is-on'); });
+        chip.classList.add('is-on');
+        filter = chip.dataset.filter;
+        apply();
+      });
+    });
+
+    search.addEventListener('input', apply);
+  </script>
+
+</body>
+
+</html>

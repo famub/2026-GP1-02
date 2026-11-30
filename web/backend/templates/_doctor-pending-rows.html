@@ -1,0 +1,32 @@
+{# One card per pending case. Used by dashboard-doctor.html and doctor-cases.html.
+   Needs: t, lang, pending. #}
+{% for c in pending %}
+<article class="row case-row" data-search="{{ c.patient_name | lower }} {{ c.national_id }} {{ c.case_id }}">
+  <div class="who">
+    <span class="avatar" aria-hidden="true">{{ c.patient_name[:1] }}</span>
+    <div>
+      <strong>{{ c.patient_name }}</strong>
+      <p><bdi>{{ c.national_id }}</bdi> &middot; #{{ c.case_id }}</p>
+    </div>
+  </div>
+  <div class="cell hide-sm">
+    <span class="tag tag-source">{{ t.src_patient if c.source == 'patient' else t.src_radiologist }}</span>
+    <p>{{ c.date }}</p>
+  </div>
+  <div class="cell hide-sm">
+    <span class="lbl">{{ t.th_grade }}</span>
+    {% if c.predicted_grade is not none %}<span class="num g-{{ c.predicted_grade }}">KL{{ c.predicted_grade }}</span>{% else %}<span class="num muted">-</span>{% endif %}
+  </div>
+  <div class="cell hide-sm">
+    <span class="lbl">{{ t.th_conf }}</span>
+    <span class="num">{{ c.confidence_pct ~ '%' if c.confidence_pct is not none else '-' }}</span>
+  </div>
+  <div class="cell">
+    {% if c.priority %}<span class="tag tag-{{ c.priority }}">{{ t[c.priority] }}</span>{% endif %}
+  </div>
+  <a class="btn btn-dark btn-sm" href="/cases/{{ c.case_id }}/review">
+    {{ t.review }}
+    <svg class="flip" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10h11m0 0-4-4m4 4-4 4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  </a>
+</article>
+{% endfor %}

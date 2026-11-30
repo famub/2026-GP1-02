@@ -1,0 +1,28 @@
+{# One card per approved case. Used by dashboard-doctor.html and doctor-cases.html.
+   Needs: t, lang, approved. #}
+{% for c in approved %}
+<article class="row case-row is-approved" data-search="{{ c.patient_name | lower }} {{ c.national_id }} {{ c.case_id }}">
+  <div class="who">
+    <span class="avatar" aria-hidden="true">{{ c.patient_name[:1] }}</span>
+    <div>
+      <strong>{{ c.patient_name }}</strong>
+      <p><bdi>{{ c.national_id }}</bdi> &middot; #{{ c.case_id }}</p>
+    </div>
+  </div>
+  <div class="cell hide-sm">
+    <span class="tag tag-source">{{ t.src_patient if c.source == 'patient' else t.src_radiologist }}</span>
+  </div>
+  <div class="cell hide-sm">
+    <span class="lbl">{{ t.th_approved }}</span>
+    <span>{{ c.date }}</span>
+  </div>
+  <div class="cell">
+    <span class="lbl">{{ t.th_final_grade }}</span>
+    <span class="num g-{{ c.final_grade }}">KL{{ c.final_grade }}</span>
+  </div>
+  <a class="btn btn-soft btn-sm" href="/cases/{{ c.case_id }}/report">
+    {{ t.view_report }}
+    <svg class="flip" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10h11m0 0-4-4m4 4-4 4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  </a>
+</article>
+{% endfor %}

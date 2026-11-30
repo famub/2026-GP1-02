@@ -1,0 +1,209 @@
+/* ============================================================
+   MUFSAL — administrator pages
+   Only what the admin pages need. Colours, the side rail, cards,
+   buttons, tags and fields come from mufsal-ui.css + doctor.css
+   (linked before this file by _new-head.html).
+   ============================================================ */
+
+/* ---------- dashboard: four link cards ---------- */
+.stats.admin-stats { grid-template-columns: repeat(4, 1fr); }
+a.stat { transition: transform .16s ease, box-shadow .16s ease; }
+a.stat:hover { transform: translateY(-3px); }
+a.stat .go { margin-inline-start: auto; width: 20px; height: 20px; color: var(--grey); flex: none; }
+[dir="rtl"] a.stat .go { transform: scaleX(-1); }
+.stat .ico.amber { background: var(--amber-pale); color: var(--amber); }
+
+/* ---------- filters above a list ---------- */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px; }
+.filters .chip.is-on { background: var(--ink); color: #fff; }
+.filters .gap { flex: 1; }
+.filters select, .filters input[type="date"] {
+  font: inherit; font-size: .9rem; color: var(--ink); background: var(--white);
+  border: none; border-radius: 999px; padding: 10px 16px; box-shadow: var(--shadow-sm);
+}
+.filters .search { margin-inline-start: 0; }
+.filters .search input { width: 280px; }
+.filters select:focus, .filters input:focus { outline: 2px solid var(--brand-soft); outline-offset: 1px; }
+
+/* ---------- list rows ---------- */
+.a-list { display: grid; gap: 12px; }
+.a-row { display: grid; align-items: center; gap: 18px; grid-template-columns: var(--cols); }
+.a-row .who { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.a-row .avatar { width: 42px; height: 42px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand-dark); font-weight: 700; font-size: .9rem; }
+.a-row .who strong { display: block; font-size: 1rem; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.a-row .who p, .a-row .cell p { color: var(--grey); font-size: .82rem; overflow: hidden; text-overflow: ellipsis; }
+.a-row .cell { font-size: .9rem; color: var(--body); min-width: 0; overflow-wrap: anywhere; }
+.a-row .lbl { display: block; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+.a-row .acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.tag-role { background: var(--mint); color: var(--body); }
+
+/* ---------- slide-over panel + dialog ---------- */
+dialog { border: none; border-radius: var(--radius); padding: 28px 30px; width: min(480px, 92vw); color: var(--ink); background: var(--white); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(6, 24, 47, .45); }
+dialog h3 { font-size: 1.15rem; letter-spacing: -.01em; }
+dialog .sub { color: var(--grey); font-size: .88rem; margin: 6px 0 18px; }
+dialog .field { margin: 16px 0 0; }
+.dlg-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.slide-over { margin: 0; margin-inline: auto 0; inset-block: 0; height: 100dvh; max-height: 100dvh; width: min(520px, 100vw); border-radius: 0; overflow-y: auto; }
+.slide-over > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.slide-over > header h2 { font-size: 1.2rem; letter-spacing: -.01em; }
+.x-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background: var(--mint); color: var(--body); display: grid; place-items: center; }
+.x-btn:hover { color: var(--ink); }
+.x-btn svg { width: 18px; height: 18px; }
+.panel-body h3.sub-h { font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--grey); margin: 24px 0 10px; }
+.msg { background: var(--mint); border-radius: 15px; padding: 14px 16px; margin-bottom: 10px; font-size: .9rem; color: var(--body); border-inline-start: 3px solid var(--line); }
+.msg.admin { border-inline-start-color: var(--brand); }
+.msg small { display: block; color: var(--grey); font-size: .78rem; margin-bottom: 2px; }
+.panel-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.slide-over .field textarea, dialog .field textarea { min-height: 100px; }
+.err { color: var(--red); font-size: .82rem; margin-top: 6px; }
+
+/* ---------- toast ---------- */
+#toast { position: fixed; inset-block-end: 28px; inset-inline-start: 50%; translate: -50% 0; z-index: 20; }
+#toast span { display: block; padding: 12px 22px; border-radius: 999px; background: var(--ink); color: #fff; font-size: .9rem; box-shadow: var(--shadow); }
+[dir="rtl"] #toast { translate: 50% 0; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+  .a-row { grid-template-columns: 1fr auto !important; }
+  .a-row .hide-sm { display: none; }
+}
+@media (max-width: 900px) {
+  .stats.admin-stats { grid-template-columns: 1fr 1fr; }
+  .filters .search, .filters .search input { width: 100%; }
+}
+
+/* long titles (complaint subjects) wrap instead of running into the next column */
+.a-row .who > div { min-width: 0; }
+.a-row .who strong { white-space: normal; line-height: 1.35; }
+.a-row .cell .tag { margin-top: 2px; }
+
+/* the global reset removes the automatic centering of a dialog, so centre it again (the side panel keeps its own place) */
+dialog:not(.slide-over) { margin: auto; }
+
+/* every value takes the same height, so the small grey labels line up across the whole row */
+.a-row .cell .val { display: flex; align-items: center; min-height: 32px; }
+.a-row .cell .tag { display: inline-flex; align-items: center; min-height: 32px; margin-top: 0; }
+
+.a-row .cell { align-self: start; }
+.a-row .who, .a-row .acts { align-self: center; }
+
+/* ============================================================
+   dashboard: numbers, charts, what needs attention
+   ============================================================ */
+.stat em { display: block; font-style: normal; font-size: .78rem; color: var(--grey); margin-top: 3px; }
+.stat em.bad { color: var(--red); font-weight: 600; }
+.stat > div { min-width: 0; }
+
+.dash-row { display: grid; gap: 18px; margin-top: 18px; align-items: stretch; }
+.dash-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* same two columns as the chart cards below, so the gutters line up */
+.dash-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dash-row.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dash-row > .dash-card { margin: 0; }
+.dash-card { padding: 24px; display: flex; flex-direction: column; min-width: 0; }
+.dc-h { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+.dc-h h2 { font-size: 1.08rem; letter-spacing: -.01em; }
+.dc-h p { color: var(--grey); font-size: .84rem; margin-top: 2px; }
+.dc-go { margin-inline-start: auto; color: var(--brand); font-size: .84rem; white-space: nowrap; padding-top: 3px; }
+.dc-go:hover { color: var(--brand-dark); }
+.dc-sub { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--grey); margin: 22px 0 8px; font-weight: 600; }
+.empty.small { padding: 30px 12px; }
+.empty.small h3 { font-size: .95rem; font-weight: 500; color: var(--grey); }
+
+/* small round-cornered icon, same colours as the stat cards */
+.att-ico { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; flex: none; background: var(--brand-soft); color: var(--brand); }
+.att-ico svg { width: 20px; height: 20px; }
+.att-ico.red { background: var(--red-pale); color: var(--red); }
+.att-ico.ok { background: var(--ok-pale); color: var(--ok); }
+.att-ico.amber { background: var(--amber-pale); color: var(--amber); }
+
+/* needs attention */
+.att-list { display: grid; gap: 10px; max-height: 400px; overflow-y: auto; padding-inline-end: 6px; align-content: start; scrollbar-width: thin; }   /* many urgent items: the list scrolls inside the card */
+.att { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 15px; background: var(--mint); min-width: 0; transition: background .15s ease, transform .15s ease; }
+.att:hover { background: var(--brand-soft); transform: translateY(-1px); }
+.att > div { min-width: 0; flex: 1; }
+.att strong { display: block; font-size: .95rem; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.att p { color: var(--grey); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.att .go { width: 18px; height: 18px; color: var(--grey); flex: none; }
+[dir="rtl"] .att .go { transform: scaleX(-1); }
+
+/* donut + legend */
+.dn { display: flex; align-items: center; gap: 14px; }
+.donut { width: 124px; height: 124px; flex: none; }
+.donut circle { transition: stroke-width .15s ease; }
+.donut a:hover circle { stroke-width: 19; }
+.donut text { pointer-events: none; }
+.donut .d-num { font-size: 27px; font-weight: 700; fill: var(--ink); letter-spacing: -.02em; }
+.donut .d-lbl { font-size: 8.5px; fill: var(--grey); }
+.lg-list { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.lg { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border-radius: 11px; font-size: .86rem; color: var(--body); }
+.lg:hover { background: var(--mint); color: var(--ink); }
+.lg i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.lg span { flex: 1; min-width: 0; }
+.lg b { color: var(--ink); font-weight: 700; }
+
+/* horizontal bars */
+.hb { display: grid; grid-template-columns: minmax(78px, 38%) 1fr 26px; align-items: center; gap: 10px; padding: 6px 0; font-size: .85rem; color: var(--body); }
+.hb:hover .hb-l { color: var(--ink); }
+.hb-t { height: 10px; border-radius: 999px; background: var(--mint); overflow: hidden; }
+.hb-f { display: block; height: 100%; border-radius: 999px; transition: opacity .15s ease; }
+.hb:hover .hb-f { opacity: .8; }
+.hb b { text-align: end; color: var(--ink); }
+
+/* weekly stacked columns */
+.wk { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; align-items: end; margin-top: auto; }
+.wk-col { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.wk-bar { height: 292px; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
+.wk-n { font-size: .78rem; font-weight: 700; color: var(--ink); min-height: 15px; }
+.wk-stack { width: min(34px, 78%); display: flex; flex-direction: column-reverse; border-radius: 9px 9px 3px 3px; overflow: hidden; background: var(--line); }
+.wk-stack a { display: block; min-height: 4px; transition: opacity .15s ease; }
+.wk-stack a:hover { opacity: .8; }
+.wk-x { font-size: .7rem; color: var(--grey); white-space: nowrap; }
+.wk-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+.wk-sum a { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; column-gap: 7px; row-gap: 2px; align-items: start; padding: 10px 11px; border-radius: 13px; background: var(--mint); }
+.wk-sum a:hover { background: var(--brand-soft); }
+.wk-sum i { width: 10px; height: 10px; border-radius: 3px; margin-top: .3em; }
+.wk-sum span { font-size: .76rem; line-height: 1.3; color: var(--grey); }
+.wk-sum b { grid-column: 1 / -1; font-size: 1.5rem; letter-spacing: -.02em; color: var(--ink); line-height: 1.25; }
+
+@media (max-width: 1200px) {
+  .dash-row.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1000px) {
+  .dash-row.two, .dash-row.pair { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .dash-row.three { grid-template-columns: 1fr; }
+  .stats.admin-stats { grid-template-columns: 1fr; }
+  .wk { gap: 4px; }
+  .wk-x { font-size: .62rem; }
+}
+
+.field .hint { color: var(--grey); font-size: .8rem; margin-top: 6px; }
+
+/* rows: every cell is one label line + one value line, centred on the same line, so columns read straight across */
+.a-row .cell { align-self: center; }
+.a-row .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.a-row .who strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.a-row .who p { white-space: nowrap; }
+.a-row .acts { flex-wrap: nowrap; }
+
+/* ============================================================
+   alignment pass (admin lists + filters)
+   ============================================================ */
+
+/* filter drop-downs: our own arrow, set a little in from the edge instead of glued to the border */
+.filters select {
+  -webkit-appearance: none; appearance: none; cursor: pointer;
+  padding-inline: 18px 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-size: 14px 14px; background-position: right 20px center;
+}
+[dir="rtl"] .filters select, html[lang="ar"] .filters select { background-position: left 20px center; }
+
+/* list columns: label and value both centred in their column, and every value the same height,
+   so the small grey labels (SOURCE, STATUS, SUBMITTED ...) sit on one line across the whole row */
+.a-row .cell { text-align: center; }
+.a-row .cell .lbl { text-align: center; margin-bottom: 4px; }
+.a-row .cell .val { justify-content: center; min-height: 34px; }
+.a-row .cell .tag { justify-content: center; min-height: 34px; box-sizing: border-box; }

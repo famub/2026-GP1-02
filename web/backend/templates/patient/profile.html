@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ direction }}">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUFSAL — My profile</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet" />
+
+  <!-- shared across every MUFSAL page -->
+  <link rel="stylesheet" href="/static/NewCss/mufsal-ui.css?v=12" />
+  <!-- only what this page needs on top of it -->
+  <link rel="stylesheet" href="/static/NewCss/profile-patient.css?v=12" />
+</head>
+
+<body>
+
+  {# the side rail every role shares - it knows the patient's links #}
+  {% set rail_role = "patient" %}{% set nav_active = "profile" %}{% include "_rail.html" %}
+
+  <main class="main">
+    <div class="main-inner">
+
+      <div class="topbar">
+        <div>
+          <h1>My profile</h1>
+          <p>Your account details.</p>
+        </div>
+      </div>
+
+      {% if saved or pw_saved %}
+      <p class="saved show">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m4 10 4 4 8-8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        {{ 'Your new password is set. Use it the next time you log in.' if pw_saved else 'Your details have been saved.' }}
+      </p>
+      {% endif %}
+
+      <!-- ---------- contact details ----------
+           Everything here can be corrected by the patient. Only the national
+           ID is locked: it is what the account was opened against, so only
+           an administrator can change it. -->
+      <form method="post" action="/profile-patient" novalidate>
+        <section class="card{{ ' editing' if errors }}" id="contact-card">
+          <div class="card-head">
+            <div>
+              <h2>Personal information</h2>
+              <p>Your details.</p>
+            </div>
+            <button class="btn-edit" type="button" data-edit="contact-card">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.4-9.4a2 2 0 112.8 2.8L11.8 15H9v-2.8l8.6-8.6z" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              Edit
+            </button>
+          </div>
+
+          <div class="grid">
+            <div class="field{{ ' bad' if errors.full_name }}">
+              <label for="name">Full name</label>
+              <input type="text" id="name" name="full_name" value="{{ form.full_name }}"
+                     maxlength="100" {% if not errors %}disabled{% endif %} />
+              {% if errors.full_name %}<p class="err">{{ errors.full_name }}</p>{% endif %}
+            </div>
+
+            <div class="field locked">
+              <label for="email">Email address</label>
+              <input type="text" id="email" value="{{ form.email }}" readonly disabled />
+              <svg class="lock" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" /><path d="M7 9V6.5a3 3 0 0 1 6 0V9" /></svg>
+            </div>
+
+            <div class="field locked">
+              <label for="nid">National ID</label>
+              <input type="text" id="nid" value="{{ national_id }}" readonly disabled />
+              <svg class="lock" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" /><path d="M7 9V6.5a3 3 0 0 1 6 0V9" /></svg>
+            </div>
+
+            <div class="field{{ ' bad' if errors.date_of_birth }}">
+              <label for="dob">Date of birth</label>
+              <input type="date" id="dob" name="date_of_birth" value="{{ form.date_of_birth }}"
+                     max="{{ dob_max }}" {% if not errors %}disabled{% endif %} />
+              {% if errors.date_of_birth %}<p class="err">{{ errors.date_of_birth }}</p>{% endif %}
+            </div>
+
+            <div class="field{{ ' bad' if errors.gender }}">
+              <label for="sex">Sex</label>
+              <select id="sex" name="gender" {% if not errors %}disabled{% endif %}>
+                <option value="female" {{ 'selected' if form.gender == 'female' }}>Female</option>
+                <option value="male" {{ 'selected' if form.gender == 'male' }}>Male</option>
+              </select>
+              {% if errors.gender %}<p class="err">{{ errors.gender }}</p>{% endif %}
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn-save" type="submit">Save changes</button>
+            <a class="btn-cancel" href="/profile-patient">Cancel</a>
+          </div>
+        </section>
+      </form>
+
+      <!-- ---------- security ----------
+           The old password is never shown, not even to its owner: only its
+           hash was ever kept. The new one is typed in the box beside it, and
+           the rules underneath turn blue one by one as they are met. The
+           server reads the same rules again when Save is pressed. -->
+      <form method="post" action="/profile-patient/password" novalidate>
+        <section class="card{{ ' editing' if pw_failed }}" id="security-card">
+          <div class="card-head">
+            <div>
+              <h2>Security</h2>
+              <p>Your reports are in here, so keep this password to yourself.</p>
+            </div>
+            <button class="btn-edit" type="button" data-edit="security-card">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              Change password
+            </button>
+          </div>
+
+          <div class="grid">
+            <div class="field locked">
+              <label for="password">Current password</label>
+              <input type="text" id="password" value="••••••••••••" readonly disabled />
+              <svg class="lock" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" /><path d="M7 9V6.5a3 3 0 0 1 6 0V9" /></svg>
+            </div>
+
+            <div class="field{{ ' bad' if pw_failed }}">
+              <label for="new-password">New password</label>
+              <input type="password" id="new-password" name="new_password" maxlength="20"
+                     autocomplete="new-password" {% if not pw_failed %}disabled{% endif %} />
+            </div>
+          </div>
+
+          {# A password nobody has touched for a long time is worth noticing,
+             so the day it was last set is kept beside it. #}
+          {% if password_changed %}
+          <p class="pw-when">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7.5" /><path d="M10 5.8V10l2.7 1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            Last changed {{ password_changed }}
+          </p>
+          {% endif %}
+
+          {# grey while a rule is unmet, blue once it is met, red when Save
+             was pressed and the server found it still missing #}
+          <ul class="pw-rules" id="pw-rules">
+            <li data-rule="length" class="{{ 'is-bad' if 'length' in pw_failed }}">8 to 20 characters</li>
+            <li data-rule="upper" class="{{ 'is-bad' if 'upper' in pw_failed }}">One uppercase letter</li>
+            <li data-rule="lower" class="{{ 'is-bad' if 'lower' in pw_failed }}">One lowercase letter</li>
+            <li data-rule="digit" class="{{ 'is-bad' if 'digit' in pw_failed }}">One number</li>
+            <li data-rule="symbol" class="{{ 'is-bad' if 'symbol' in pw_failed }}">One special character</li>
+            <li data-rule="different" class="{{ 'is-bad' if 'different' in pw_failed }}">Not your current password</li>
+          </ul>
+
+          <div class="actions">
+            <button class="btn-save" type="submit">Save new password</button>
+            <a class="btn-cancel" href="/profile-patient">Cancel</a>
+          </div>
+        </section>
+      </form>
+
+    </div>
+  </main>
+
+  {# one quiet line under every patient page #}
+  {% include "patient/_footer.html" %}
+
+
+  <script>
+    // ---------- Edit mode ----------
+    // Both cards work the same way: the Edit button unlocks every box in
+    // that card except the ones marked .locked (the national ID, and the
+    // dots standing in for the current password). Saving is an ordinary
+    // form submit, so the server still has the last word.
+    function boxesIn(card) {
+      return [...card.querySelectorAll('.field:not(.locked) input, .field:not(.locked) select')];
+    }
+
+    document.querySelectorAll('[data-edit]').forEach(function (button) {
+      const card = document.getElementById(button.dataset.edit);
+      button.addEventListener('click', function () {
+        const boxes = boxesIn(card);
+        boxes.forEach(function (box) { box.disabled = false; });
+        card.classList.add('editing');
+        if (boxes[0]) { boxes[0].focus(); }
+      });
+    });
+
+    // ---------- The password rules ----------
+    // Each rule is grey until it is met and blue once it is. Red is the
+    // server's word, set when the page was drawn, so typing clears it.
+    // "Not your current password" is the one rule the page cannot answer
+    // by itself - only the server holds the old password's hash - so it
+    // stays grey here and goes red only if the server sends it back.
+    const RULES = {
+      length: function (v) { return v.length >= 8 && v.length <= 20; },
+      upper: function (v) { return /[A-Z]/.test(v); },
+      lower: function (v) { return /[a-z]/.test(v); },
+      digit: function (v) { return /[0-9]/.test(v); },
+      symbol: function (v) { return /[^A-Za-z0-9]/.test(v); }
+    };
+
+    const newPassword = document.getElementById('new-password');
+    const ruleList = document.getElementById('pw-rules');
+
+    newPassword.addEventListener('input', function () {
+      const value = newPassword.value;
+      ruleList.querySelectorAll('li').forEach(function (item) {
+        const rule = RULES[item.dataset.rule];
+        item.classList.remove('is-bad');          // their turn again, not the server's
+        item.classList.toggle('is-met', Boolean(rule) && rule(value));
+      });
+      newPassword.closest('.field').classList.remove('bad');
+    });
+  </script>
+
+</body>
+
+</html>

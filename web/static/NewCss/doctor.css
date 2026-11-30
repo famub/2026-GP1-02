@@ -1,0 +1,268 @@
+/* ============================================================
+   MUFSAL — doctor pages + the case report (Sara)
+   dashboard-doctor, doctor-cases, review_case, view_report, profile-doctor.
+   Only what these pages need. Colours, the side rail, cards, buttons,
+   tags and fields come from mufsal-ui.css, which is linked before this file.
+   ============================================================ */
+
+/* Arabic: DM Sans has no Arabic letters, so Arabic pages use IBM Plex Sans Arabic */
+html[lang="ar"] body { font-family: "IBM Plex Sans Arabic", "DM Sans", system-ui, sans-serif; }
+/* arrows point the other way in Arabic */
+[dir="rtl"] .flip { transform: scaleX(-1); }
+
+[hidden] { display: none !important; }
+.muted { color: var(--grey); }
+bdi { unicode-bidi: isolate; }
+
+/* ---------- stat cards (dashboard) ---------- */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.stat { display: flex; align-items: center; gap: 16px; padding: 22px 24px; }
+.stat .ico { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; flex: none; background: var(--brand-soft); color: var(--brand); }
+.stat .ico svg { width: 22px; height: 22px; }
+.stat .ico.red { background: var(--red-pale); color: var(--red); }
+.stat .ico.ok { background: var(--ok-pale); color: var(--ok); }
+.stat strong { display: block; font-size: 1.9rem; line-height: 1.1; letter-spacing: -.02em; }
+.stat span { color: var(--grey); font-size: .88rem; }
+
+/* ---------- list of cases (dashboard + pending/approved pages) ---------- */
+.case-list { display: grid; gap: 12px; }
+.case-row {
+  display: grid; align-items: center; gap: 18px;
+  grid-template-columns: minmax(180px, 1.6fr) 1fr 90px 90px 110px auto;   /* pending */
+}
+.case-row.is-approved { grid-template-columns: minmax(180px, 1.6fr) 1fr 1fr 90px auto; }
+.case-row .who { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.case-row .avatar { width: 42px; height: 42px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand-dark); font-weight: 700; }
+.case-row .who strong { display: block; font-size: 1rem; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.case-row .who p, .case-row .cell p { color: var(--grey); font-size: .82rem; }
+.case-row .cell { font-size: .9rem; color: var(--body); }
+.case-row .lbl { display: block; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--grey); }
+.case-row .num { font-size: 1.1rem; font-weight: 700; color: var(--ink); }
+.case-row .btn { justify-self: end; }
+.case-row.is-hidden { display: none; }
+
+/* priority tags */
+.tag-high { background: var(--red-pale); color: var(--red); }
+.tag-medium { background: var(--amber-pale); color: var(--amber); }
+.tag-low { background: var(--ok-pale); color: var(--ok); }
+.tag-source { background: var(--mint); color: var(--body); }
+
+/* search box above a list */
+.toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.toolbar .count { color: var(--grey); font-size: .9rem; }
+.search { margin-inline-start: auto; position: relative; }
+.search svg { position: absolute; inset-inline-start: 15px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--grey); }
+.search input {
+  font: inherit; font-size: .9rem; color: var(--ink); width: 340px;
+  background: var(--white); border: none; border-radius: 999px;
+  padding: 11px 18px; padding-inline-start: 42px; box-shadow: var(--shadow-sm);
+}
+.search input:focus { outline: 2px solid var(--brand-soft); outline-offset: 1px; }
+.none { display: none; }
+.none.show { display: block; }
+
+/* ---------- review + report layout ---------- */
+.title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.title-row .tags { display: flex; gap: 8px; margin-inline-start: auto; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.two-col + .two-col, .two-col + .card, .card + .card, .card + form { margin-top: 20px; }
+.stats > .card, .two-col > .card, .with-side > .card { margin-top: 0; }   /* cards side by side stay level */
+.card h2.h { display: flex; align-items: center; gap: 12px; font-size: 1.12rem; margin-bottom: 20px; }
+.card h2.h .ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); flex: none; }
+.card h2.h .ico svg { width: 19px; height: 19px; }
+.card h3.sub { font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--grey); margin: 22px 0 10px; }
+
+/* the X-ray */
+.xray { background: var(--ink); border-radius: 16px; aspect-ratio: 4 / 3; display: grid; place-items: center; overflow: hidden; }
+.xray img { width: 100%; height: 100%; object-fit: contain; }
+.xray .ph { color: rgba(255, 255, 255, .5); font-size: .9rem; padding: 20px; text-align: center; }
+.xray.small { aspect-ratio: 1 / 1; max-width: 320px; }
+
+/* the grade circle */
+.grade-row { display: flex; align-items: center; gap: 18px; }
+.dial {
+  width: 92px; height: 92px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; text-align: center;
+  background: var(--mint); border: 6px solid currentColor;
+}
+.dial small { display: block; font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--grey); }
+.dial strong { display: block; font-size: 1.9rem; line-height: 1; color: var(--ink); }
+.grade-name { font-weight: 700; font-size: 1.06rem; }
+.grade-desc { color: var(--body); font-size: .9rem; margin-top: 4px; }
+
+/* probability bars */
+.probs { list-style: none; display: grid; gap: 9px; }
+.probs li { display: grid; grid-template-columns: 44px 1fr 46px; align-items: center; gap: 12px; font-size: .86rem; color: var(--body); }
+.probs .bar { height: 9px; background: var(--mint); border-radius: 999px; overflow: hidden; }
+.probs .bar i { display: block; height: 100%; background: #c3d0e4; border-radius: 999px; }
+.probs li.top { color: var(--ink); font-weight: 700; }
+.probs li.top .bar i { background: var(--brand); }
+.probs .pct { text-align: end; }
+
+/* label / value list */
+.kv { display: grid; gap: 0; }
+.kv > div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
+.kv > div:last-child { border-bottom: none; }
+.kv dt { color: var(--grey); }
+.kv dd { color: var(--ink); font-weight: 500; text-align: end; }
+
+/* medical history questions */
+.qa { list-style: none; display: grid; gap: 0; }
+.qa li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: .9rem; }
+.qa li:last-child { border-bottom: none; }
+.qa li span:first-child { color: var(--body); }
+.qa li span:last-child { color: var(--ink); font-weight: 500; text-align: end; }
+
+/* the doctor's decision */
+.decision .grid-2 { align-items: start; }
+.field .hint { color: var(--grey); font-size: .8rem; margin-top: 6px; }
+.field.bad input, .field.bad select, .field.bad textarea { border-color: var(--red); background: var(--white); }
+.field .err { color: var(--red); font-size: .82rem; margin-top: 6px; }
+.decision-foot { display: flex; align-items: center; gap: 18px; margin-top: 6px; flex-wrap: wrap; }
+.decision-foot .muted { flex: 1; font-size: .86rem; }
+
+/* waiting card (report not approved yet) */
+.wait-card { text-align: center; padding: 48px 30px; }
+.wait-card .ico { width: 62px; height: 62px; border-radius: 50%; margin: 0 auto 16px; display: grid; place-items: center; background: var(--amber-pale); color: var(--amber); }
+.wait-card .ico svg { width: 28px; height: 28px; }
+.wait-card h2 { font-size: 1.25rem; margin-bottom: 6px; }
+.wait-card p { color: var(--grey); max-width: 46ch; margin: 0 auto 20px; }
+
+/* the report itself */
+.report-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px; margin-top: 24px; }
+.report-text { color: var(--body); white-space: pre-line; }
+.words { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.words div { background: var(--mint); border-radius: 13px; padding: 12px 14px; }
+.words dt { font-weight: 700; font-size: .9rem; }
+.words dd { color: var(--body); font-size: .85rem; }
+.with-side { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; align-items: start; }
+.notes-text { color: var(--body); white-space: pre-line; }
+
+/* small print under every page: the AI disclaimer and the support link */
+.page-foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; gap: 16px; flex-wrap: wrap; color: var(--grey); font-size: .82rem; }
+.page-foot a { margin-inline-start: auto; color: var(--brand); }
+
+/* language button in the rail looks like the other rail links */
+.rail-foot form { display: contents; }
+.rail-lang { background: none; border: none; width: 100%; text-align: start; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+  .case-row, .case-row.is-approved { grid-template-columns: 1fr auto auto; }
+  .case-row .hide-sm { display: none; }
+  .with-side, .report-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .stats, .two-col { grid-template-columns: 1fr; }
+  .search, .search input { width: 100%; }
+  .rail-label { display: none; }
+}
+
+/* ---------- printing the report (Save as PDF) ---------- */
+@media print {
+  .rail, .no-print, .page-foot, .back { display: none !important; }
+  .main { margin: 0; padding: 0; }
+  body { background: #fff; }
+  .card { box-shadow: none; border: 1px solid var(--line); }
+}
+
+/* ---------- profile: change password (same look as the patient's page) ---------- */
+.pw-when { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; background: var(--mint); color: var(--grey); border-radius: 999px; padding: 8px 15px; font-size: .82rem; }
+.pw-when svg { width: 15px; height: 15px; flex: none; }
+.pw-rules { display: none; grid-template-columns: 1fr 1fr; gap: 9px 24px; list-style: none; margin: 20px 0 6px; padding: 0; }
+.card.editing .pw-rules { display: grid; }
+.pw-rules li { display: flex; align-items: center; gap: 10px; font-size: .85rem; color: var(--grey); transition: color .16s ease; }
+.pw-rules li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.pw-rules li.is-met { color: var(--brand); }
+.pw-rules li.is-bad { color: var(--red); }
+#security-card .decision-foot { margin-top: 18px; }
+@media (max-width: 620px) { .pw-rules { grid-template-columns: 1fr; } }
+
+form + form, form + .card, form + section { margin-top: 20px; }   /* space between the profile cards */
+/* ---------- eye button inside the new password box ---------- */
+.pw-field { position: relative; }
+.pw-field input { padding-inline-end: 50px; }
+.pw-toggle { position: absolute; inset-inline-end: 12px; bottom: 7px; display: inline-flex; padding: 6px; background: none; border: none; border-radius: 8px; color: var(--grey); cursor: pointer; }
+.pw-toggle:hover, .pw-toggle[aria-pressed="true"] { color: var(--brand); }
+.pw-toggle svg { width: 20px; height: 20px; }
+.pw-toggle .eye-on, .pw-toggle[aria-pressed="true"] .eye-off { display: none; }
+.pw-toggle[aria-pressed="true"] .eye-on { display: block; }
+.card:not(.editing) .pw-toggle { display: none; }
+
+/* ---------- case rows: every middle column centred, so they line up under each other ---------- */
+.case-row .cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-align: center; }
+.case-row .cell .lbl { margin: 0; }
+/* ---------- brought back: these were lost in an older commit (priority chips, delete-account window, locked pages) ---------- */
+/* Priority buttons on the pending cases page: All / High / Medium / Low */
+.chips { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 10px 22px; border-radius: 999px;
+  background: var(--white); border: 1.5px solid var(--line);
+  color: var(--ink); font-size: .95rem; font-weight: 500; text-decoration: none;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.chip .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.chip-high .dot { background: var(--red); }
+.chip-medium .dot { background: var(--amber); }
+.chip-low .dot { background: var(--ok); }
+.chip-all:hover { border-color: var(--brand); }
+.chip-high:hover { border-color: var(--red); }
+.chip-medium:hover { border-color: var(--amber); }
+.chip-low:hover { border-color: var(--ok); }
+.chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* the chosen one is filled with its own colour */
+.chip.is-on { color: var(--white); border-color: transparent; }
+.chip.is-on .dot { background: var(--white); }
+.chip-all.is-on { background: var(--brand); }
+.chip-high.is-on { background: var(--red); }
+.chip-medium.is-on { background: var(--amber); }
+.chip-low.is-on { background: var(--ok); }
+
+/* required field star (clinical notes) */
+.req { color: var(--red); font-weight: 700; }
+
+/* "Delete account" on the doctor and radiologist profile (_delete-account.html) */
+.danger-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-top: 20px; border: 1.5px solid var(--red-pale); }
+.danger-card h2 { font-size: 1.1rem; color: var(--red); }
+.danger-card p { color: var(--grey); font-size: .9rem; margin-top: 4px; max-width: 52ch; }
+.danger-card .btn-danger, .confirm-dialog .btn-danger { background: var(--red); color: #fff; }
+.danger-card .btn-danger:hover, .confirm-dialog .btn-danger:hover { background: #c93a3a; }
+
+/* the "are you sure?" window */
+.confirm-dialog { margin: auto; border: none; border-radius: 24px; padding: 32px; max-width: 440px; width: calc(100% - 40px); text-align: center; box-shadow: var(--shadow-lg, 0 30px 80px -20px rgba(6, 24, 47, .45)); }
+.confirm-dialog::backdrop { background: rgba(6, 24, 47, .55); }
+.confirm-dialog .ico { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 14px; display: grid; place-items: center; background: var(--red-pale); color: var(--red); }
+.confirm-dialog .ico svg { width: 26px; height: 26px; }
+.confirm-dialog h3 { font-size: 1.2rem; margin-bottom: 8px; }
+.confirm-dialog p { color: var(--body); font-size: .92rem; }
+.dialog-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+
+/* the page an account sees while the admin decides (account-deletion.html) */
+.locked-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.locked-page .wait-card { max-width: 560px; }
+.locked-page .wait-card p + p { margin-top: -10px; }
+.locked-logo { width: 54px; height: 54px; border-radius: 14px; background: var(--ink); padding: 8px; margin: 0 auto 18px; display: block; }
+
+/* ---------- licence renewal page (license-renewal.html) ---------- */
+.renew-card { max-width: 520px; }
+.wait-card .ico.red { background: var(--red-pale); color: var(--red); }
+.renew-card .banner { text-align: start; margin: 0 0 16px; }
+.renew-form { display: grid; gap: 16px; text-align: start; }
+.renew-form .field { margin: 0; }
+.renew-form .btn { width: 100%; justify-content: center; }
+.renew-sent { display: grid; gap: 10px; margin: 0; text-align: start; }
+.renew-sent div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; }
+.renew-sent dt { color: var(--grey); }
+.renew-sent dd { margin: 0; font-weight: 600; color: var(--ink); }
+
+/* ---------- profile: licence ends soon (red line under the SCFHS number) ---------- */
+.lock-box { position: relative; }
+.grid-2 > .field { align-self: start; }   /* a field with a warning under it does not stretch its neighbour */
+.lic-warn { display: flex; align-items: center; gap: 7px; margin-top: 8px; color: var(--red); font-size: .84rem; font-weight: 500; }
+.lic-warn svg { width: 16px; height: 16px; flex: none; }
+/* licence renewal page: top bar with language + log out, card centred under it */
+.top-actions { display: flex; align-items: center; gap: 10px; }
+.auth-page .card.renew-card { max-width: none; padding: 36px 32px; text-align: center; }
+.renew-card .ico { margin: 0 auto 14px; }

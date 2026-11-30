@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ direction }}">
+{% set ar = lang == "ar" %}
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUFSAL — {{ "الدعم" if ar else "Support" }}</title>
+  {% include "_new-head.html" %}
+  <link rel="stylesheet" href="/static/NewCss/admin.css?v=12" />
+</head>
+
+<body data-page="support">
+
+  {% set rail_role = "admin" %}{% set nav_active = "support" %}{% include "_rail.html" %}
+
+  <main class="main">
+    <div class="main-inner">
+
+      <div class="topbar">
+        <div>
+          <h1>{{ 'الدعم' if ar else 'Support' }}</h1>
+          <p>{{ 'رسائل الدعم من المرضى والأطباء وأخصائيي الأشعة. رُدّ على الرسالة وتصير «تم الحل» تلقائيًا.' if ar else 'Support messages from patients, doctors and radiologists. Send an answer and the message is marked resolved automatically.' }}</p>
+        </div>
+      </div>
+
+      <div class="filters" id="bar"></div>
+      <div class="a-list" id="list"></div>
+
+      {% include "admin/_foot.html" %}
+    </div>
+  </main>
+
+  {% include "admin/_end.html" %}
+</body>
+
+</html>

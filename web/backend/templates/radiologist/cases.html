@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ direction }}">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUFSAL — {{ t.all_title }}</title>
+  {% include "_new-head.html" %}
+</head>
+
+<body>
+
+  {% set rail_role = "radiologist" %}{% set nav_active = "cases" %}{% include "_rail.html" %}
+
+  <main class="main">
+    <div class="main-inner">
+
+      <a class="back" href="/dashboard-radiologist">
+        <svg class="flip" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 10H5m0 0 4-4m-4 4 4 4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        {{ t.back }}
+      </a>
+
+      <div class="topbar">
+        <div>
+          <h1>{{ t.all_title }}</h1>
+          <p>{{ t.all_sub }}</p>
+        </div>
+      </div>
+
+      {% if cases %}
+      <div class="case-list">{% include "radiologist/_rows.html" %}</div>
+      {% else %}
+      <div class="empty"><h3>{{ t.none }}</h3></div>
+      {% endif %}
+
+      {% include "_page-foot.html" %}
+    </div>
+  </main>
+
+</body>
+
+</html>
